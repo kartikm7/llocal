@@ -22,7 +22,7 @@ const speak = async (text) => {
     text,
     { voice: 'af_sky' }
   );
-  let buffer = generatedAudio.toWav()
+  const buffer = generatedAudio.toWav()
   return buffer
 }
 
