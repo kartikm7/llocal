@@ -21,7 +21,6 @@
   "Embedding model has not been pulled yet, you must do that through settings to use web-search!": "Embedding model has not been pulled yet, you must do that through settings to use web-search!",
   "supports": "supports",
   "images": "images",
-  "Suggestions ( Experimental )": "Suggestions ( Experimental )",
   "Transparency Mode": "Transparency Mode",
   "preferenceOn": "{{preference}} has been turned on",
   "preferenceOff": "{{preference}} has been turned off",
@@ -48,5 +47,9 @@
   "The operation has been aborted!": "The operation has been aborted!",
   "Web search is on! (This feature is experimental)": "Web search is on! (This feature is experimental)",
   "Web search is off now! (This feature is experimental)": "Web search is off now! (This feature is experimental)",
-  "The image has been processed! Please make sure a vision model is selected": "The image has been processed! Please make sure a vision model is selected"
+  "The image has been processed! Please make sure a vision model is selected": "The image has been processed! Please make sure a vision model is selected",
+  "Ollama endpoint :": "Ollama endpoint :",
+  "API key (optional)": "API key (optional)",
+  "Save": "Save",
+  "endpointSaved": "The endpoint has been saved!"
 }

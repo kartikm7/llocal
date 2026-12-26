@@ -1,5 +1,8 @@
 {
   "files": "files",
   "Add files": "Add files",
-  "Only pdf, pptx, csv, txt, docx and image files are supported!": "Only pdf, pptx, csv, txt, docx and image files are supported!"
+  "Only pdf, pptx, csv, txt, docx and image files are supported!": "Only pdf, pptx, csv, txt, docx and image files are supported!",
+  "Ollama has started downloading": {
+    " This may take some time depending on your internet connection (Approx 200 MB)": "Ollama has started downloading. This may take some time depending on your internet connection (Approx 200 MB)"
+  }
 }

@@ -19,6 +19,27 @@ type useDbReturn = {
   deleteChat: (date: string) => Promise<void>
 }
 
+/**
+ * Chats stored before the UIMessage migration only carry { role, content },
+ * normalizing them on read keeps the old chats usable.
+ * The id is derived from the position in the array instead of being random, so
+ * it stays stable across reads (React keys, LLM prompts) and can never collide
+ * with the generateId() ids used for new messages.
+ * */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function normalizeChat(chat: any): Message[] {
+  if (!Array.isArray(chat)) return []
+  return chat.map((message, index) => {
+    if (Array.isArray(message?.parts)) return message as Message
+    const role = message?.role === 'assistant' ? 'assistant' : 'user'
+    return {
+      id: message?.id ?? `legacy-${index}-${role}`,
+      role,
+      parts: [{ type: 'text', text: String(message?.content ?? '') }]
+    } as Message
+  })
+}
+
 
 export function useDb(): useDbReturn {
   const [selectedChatIndex, setSelectedChatIndex] = useAtom(selectedChatIndexAtom)
@@ -58,7 +79,7 @@ export function useDb(): useDbReturn {
 
   const getChat = async (date = ""): Promise<Message[]> => {
     const response: getDbReturn = await db.collection('chat').doc({ date: date || selectedChatIndex }).get()
-    return response.chat
+    return normalizeChat(response?.chat)
   }
 
   const deleteChat = async (date: string): Promise<void> => {
@@ -73,7 +94,7 @@ export function useDb(): useDbReturn {
 
   const getMessageList = async (): Promise<getDbReturn[]> => {
     const response = await db.collection('chat').orderBy('date').get()
-    return response.reverse()
+    return response.reverse().map((chat: getDbReturn) => ({ ...chat, chat: normalizeChat(chat.chat) }))
   }
 
   const updateDate = async (date: string): Promise<string> => {

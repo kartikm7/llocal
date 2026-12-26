@@ -1,19 +1,23 @@
-import { backgroundImageAtom, modelListAtom, prefModelAtom, suggestionsAtom, transparencyModeAtom, } from '@renderer/store/mocks'
+import { apiKeyAtom, backgroundImageAtom, baseUrlAtom, modelListAtom, prefModelAtom, transparencyModeAtom, } from '@renderer/store/mocks'
 import { useSetAtom } from 'jotai'
 import { listModels } from './useOllama'
+import { ollamaHost } from '@renderer/utils/models'
+import { setOllamaHost } from '@renderer/utils/ollama'
 interface useLocalReturn {
   setBackground: (pref: string) => void
   setModelChoice: (pref: string) => void
   setList: (list: listModels[]) => void
-  setShowSuggestion: (pref: boolean) => void
   setTransparency: (pref: boolean) => void
+  setBaseUrl: (pref: string) => void
+  setApiKey: (pref: string) => void
 }
 export const useLocal = (): useLocalReturn => {
   const setBackgroundImage = useSetAtom(backgroundImageAtom)
   const setPrefModel = useSetAtom(prefModelAtom)
   const setModelList = useSetAtom(modelListAtom)
-  const setSuggestions = useSetAtom(suggestionsAtom)
   const setTransparencyMode = useSetAtom(transparencyModeAtom)
+  const setBaseUrlAtom = useSetAtom(baseUrlAtom)
+  const setApiKeyAtom = useSetAtom(apiKeyAtom)
 
   const setBackground = (pref: string): void => {
     if (pref == 'none') {
@@ -48,13 +52,22 @@ export const useLocal = (): useLocalReturn => {
     localStorage.setItem('modelList', JSON.stringify(list))
   }
 
-  const setShowSuggestion = (pref: boolean): void => {
-    localStorage.setItem('showSuggestions', String(pref))
-    setSuggestions((pre) => ({ ...pre, show: pref }))
-  }
   const setTransparency = (pref: boolean): void => {
     localStorage.setItem('transparencyMode', String(pref))
     setTransparencyMode(pref)
   }
-  return { setBackground, setModelChoice, setList, setShowSuggestion, setTransparency }
+
+  const setBaseUrl = (pref: string): void => {
+    localStorage.setItem('baseUrl', pref)
+    setBaseUrlAtom(pref)
+    // the ollama client used for listing/pulling/deleting models follows the same endpoint
+    setOllamaHost(ollamaHost(pref))
+  }
+
+  const setApiKey = (pref: string): void => {
+    localStorage.setItem('apiKey', pref)
+    setApiKeyAtom(pref)
+  }
+
+  return { setBackground, setModelChoice, setList, setTransparency, setBaseUrl, setApiKey }
 }

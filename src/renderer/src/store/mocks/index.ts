@@ -1,10 +1,9 @@
 import { listModels } from '@renderer/hooks/useOllama'
 import { atom } from 'jotai'
+import type { UIMessage } from 'ai'
 
-export interface Message {
-  role: string
-  content: string
-}
+// llocal stores the AI SDK UIMessage shape, the content lives in `parts`
+export type Message = UIMessage<any, never>
 
 export interface fileContext {
   path: string,
@@ -16,22 +15,23 @@ interface getVectorDb {
   fileName: string
 }
 
-interface suggestions {
-  show: boolean,
-  prompts: string[]
-}
 
-
-export const messages = [
+export const messages: Message[] = [
   {
+    id: 'mock-user-1',
     role: 'user',
-    content: 'why is the sky blue?'
+    parts: [{ type: 'text', text: 'why is the sky blue?' }]
   },
   {
+    id: 'mock-assistant-1',
     role: 'assistant',
-    content: 'due to rayleigh scattering.'
+    parts: [{ type: 'text', text: 'due to rayleigh scattering.' }]
   },
-  { role: 'user', content: 'how is that different than mie scattering?' }
+  {
+    id: 'mock-user-2',
+    role: 'user',
+    parts: [{ type: 'text', text: 'how is that different than mie scattering?' }]
+  }
 ]
 
 export const chatAtom = atom<Message[]>([]) // Current Chat
@@ -45,7 +45,6 @@ export const knowledgeBaseAtom = atom<getVectorDb[]>([]) // For storing the list
 export const modelListAtom = atom<listModels[]>(JSON.parse(localStorage.getItem('modelList') || '[]') as listModels[]) // Storing List of Models in Local Storage
 export const settingsToggleAtom = atom<boolean>(false)
 export const isOllamaInstalledAtom = atom<boolean>(false)
-export const suggestionsAtom = atom<suggestions>({ show: JSON.parse(localStorage.getItem('showSuggestions') || 'false'), prompts: [] })
 export const fileDropAtom = atom<boolean>(false)
 export const titleUpdateAtom = atom<number>(0)
 
@@ -53,5 +52,7 @@ export const titleUpdateAtom = atom<number>(0)
 const url = new URL('/src/assets/themes/galaxia.svg', import.meta.url).href
 export const backgroundImageAtom = atom<string>(localStorage.getItem('bg') ?? url)
 export const prefModelAtom = atom<string>(localStorage.getItem('prefModel') ?? '')
+export const baseUrlAtom = atom<string>(localStorage.getItem('baseUrl') ?? 'http://localhost:11434') // The ollama instance llocal talks to
+export const apiKeyAtom = atom<string>(localStorage.getItem('apiKey') ?? '') // Optional key for the endpoint above
 export const transparencyModeAtom = atom<boolean>(String(localStorage.getItem('transparencyMode')) === 'true')
 export const languageAtom = atom<string>("") // this is more of just a notifier, and the default value does not matter since the re-render happens on change

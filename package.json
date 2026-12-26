@@ -32,6 +32,8 @@
     "build:linux:release": "electron-vite build && electron-builder --linux --publish always"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^2.0.50",
+    "@ai-sdk/react": "^4.0.161",
     "@electron-toolkit/preload": "^3.0.0",
     "@electron-toolkit/utils": "^3.0.0",
     "@guyplusplus/turndown-plugin-gfm": "^1.0.7",
@@ -42,6 +44,7 @@
     "@swc/core": "^1.5.7",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@types/turndown": "^5.0.5",
+    "ai": "^7.1.20",
     "axios": "^1.6.8",
     "cheerio": "^1.0.0-rc.12",
     "cheminfo-types": "^1.7.3",

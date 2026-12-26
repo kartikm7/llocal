@@ -16,7 +16,7 @@ export const Input = (props: ComponentProps<'input'> & customProps): React.React
       )}
       value={props.value}
       {...props.register(props.name || '')}
-      type="text"
+      type={props.type ?? 'text'}
       disabled={props.disabled}
     />
   )

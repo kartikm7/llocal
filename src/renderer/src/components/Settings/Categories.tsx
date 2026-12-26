@@ -10,6 +10,7 @@ import { KnowLedgeBase } from './KnowledgeBase'
 import Preferences from './Preferences'
 import { t } from '@renderer/utils/utils'
 import { ChooseLanguage } from './ChooseLanguage'
+import { EndpointSettings } from './EndpointSettings'
 
 export const Categories = (): React.ReactElement => {
   // to maintain state of what is selected, this helps with choosing what to render
@@ -21,6 +22,7 @@ export const Categories = (): React.ReactElement => {
       <ModelConfiguration className="flex flex-col gap-5">
         <ChooseModel />
         <PullModel />
+        <EndpointSettings />
         <ChooseLanguage />
       </ModelConfiguration>
       <div className='flex flex-col gap-2 '>
