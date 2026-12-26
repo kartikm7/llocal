@@ -21,7 +21,8 @@ export function ollamaHost(baseUrl?: string): string {
 export function createModel(selectedModel?: string, baseUrl?: string, apiKey?: string) {
   return createOpenAICompatible({
     name: selectedModel || 'ollama',
-    baseURL: `${ollamaHost(baseUrl)}/v1`,
+    // the base url is used as given, no `/v1` is appended
+    baseURL: ollamaHost(baseUrl),
     // ollama ignores the key, but the provider requires one to be present
     apiKey: apiKey || 'ollama',
     includeUsage: true
