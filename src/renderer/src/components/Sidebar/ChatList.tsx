@@ -26,17 +26,26 @@ export const ChatList = ({ className, ...props }: ComponentProps<'div'>): React.
     // const response = await updateDate(date);
     // This is because if there's text streaming the user should not be able to switch chats
     if (!stream) setSelectedChatIndex(date)
-
   }
-
 
   return (
     <div className={twMerge('flex flex-col gap-2 overflow-auto', className)} {...props}>
       {chatList.map((val) => {
-        return <Card key={val.date} onClick={() => handleClick(val.date)} className={`group relative cursor-pointer ${selectedChatIndex === val.date ? "opacity-100" : "opacity-50"} ${stream && "cursor-default"} hover:opacity-100 transition-opacity`}>
-          <ChatMenu date={val.date} className="absolute z-10 right-5 top-1/2 transform -translate-y-1/2 my-auto" />
-          <h1 className={"group-hover:fade line-clamp-1"}>{val.title ?? messageText(val.chat[0])}</h1>
-        </Card>
+        return (
+          <Card
+            key={val.date}
+            onClick={() => handleClick(val.date)}
+            className={`group relative cursor-pointer ${selectedChatIndex === val.date ? 'opacity-100' : 'opacity-50'} ${stream && 'cursor-default'} transition-opacity hover:opacity-100`}
+          >
+            <ChatMenu
+              date={val.date}
+              className="absolute right-5 top-1/2 z-10 my-auto -translate-y-1/2 transform"
+            />
+            <h1 className={'group-hover:fade line-clamp-1'}>
+              {val.title || messageText(val.chat[0])}
+            </h1>
+          </Card>
+        )
       })}
     </div>
   )
