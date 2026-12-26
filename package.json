@@ -54,7 +54,6 @@
     "i18next-fs-backend": "^2.6.0",
     "install": "^0.13.0",
     "jotai": "^2.8.0",
-    "kokoro-js": "https://gitpkg.vercel.app/kartikm7/kokoro/kokoro.js?main_with_build",
     "langchain": "^0.3.33",
     "localbase": "https://github.com/kartikm7/localbase",
     "mammoth": "^1.8.0",
