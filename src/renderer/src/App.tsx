@@ -53,7 +53,7 @@ function App(): JSX.Element {
             backgroundImage: `url("${backgroundImage}")`
           }}
         >
-          {platform == 'win32' && <TitleBar />}
+          {(platform == 'win32' || platform == 'linux') && <TitleBar />}
           <Toaster className="font-poppins text-base" richColors theme={theme} />
           <Settings className="items-center justify-between gap-14 overflow-y-scroll">
             <Categories />
