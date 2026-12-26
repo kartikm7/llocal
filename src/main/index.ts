@@ -20,6 +20,7 @@ import i18n from './lib/localization/i18n'
 import { fork } from 'child_process'
 import ttsPath from "./workers/tts.ts?modulePath"
 import { createPath } from './utils/utils'
+import axios from 'axios'
 
 // Handling dynamic imports the shell-path module, provides asynchronous functions
 (async (): Promise<void> => {
@@ -242,6 +243,19 @@ app.whenReady().then(() => {
     return new Promise((resolve) => {
       resolve(platform)
     })
+  })
+
+  // the request is performed here, since the renderer is cors blocked for remote providers
+  ipcMain.handle('listModels', async (_event, host: string, apiKey?: string): Promise<listModelsType[]> => {
+    const headers = apiKey?.trim() ? { Authorization: `Bearer ${apiKey.trim()}` } : undefined
+    const response = await axios.get(`${host}/models`, { headers })
+    // the endpoint returns the models under `data`, each with an `id`
+    const models = response.data.data as any
+    const response_list: listModelsType[] = []
+    models.forEach((val: any) => {
+      response_list.push({ modelName: val.id, modelParameters: val.owned_by ?? '' })
+    })
+    return response_list
   })
 
   ipcMain.handle('experimentalSearch', async (_event, searchQuery: string, links: string[]) => {

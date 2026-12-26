@@ -16,6 +16,11 @@ interface ragReturn {
   sources: string
 }
 
+interface listModelsType {
+  modelName: string
+  modelParameters: string
+}
+
 declare global {
   interface Window {
     electron: ElectronAPI
@@ -27,6 +32,7 @@ declare global {
       installingOllama: () => Promise<boolean>,
       checkVersion: () => Promise<string>,
       checkPlatform: () => Promise<string>,
+      listModels: (host: string, apiKey?: string) => Promise<listModelsType[]>,
       experimentalSearch: (searchQuery: string, links: string[]) => Promise<webSearchType>,
       addKnowledge: (file?: string) => Promise<addKnowledgeType>,
       similaritySearch: (selectedKnowledge: addKnowledgeType[], prompt: string) => Promise<ragReturn>,

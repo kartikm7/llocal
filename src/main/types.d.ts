@@ -9,6 +9,11 @@
   fileName: string
 }
 
+ interface listModelsType {
+  modelName: string
+  modelParameters: string
+}
+
  interface GitHubLatestRelease {
   url: string
   assets_url: string

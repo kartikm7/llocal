@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { CustomToast } from "@renderer/ui/CustomToast"
 import { Button } from "@renderer/ui/Button"
 import { t } from "@renderer/utils/utils"
+import { ollamaHost } from "@renderer/utils/models"
 
 export interface listModels {
   modelName: string
@@ -22,11 +23,17 @@ export const useOllama = (): useOllamaReturn => {
   const { setModelChoice, setList } = useLocal()
 
   const listModels = async (): Promise<listModels[]> => {
-    const list = await helperOllama.list()
-    const response: listModels[] = []
-    list.models.forEach((val) => { response.push({ modelName: val.name, modelParameters: val.details.parameter_size }) })
-    // for updating the local storage
-    return response
+    // the request is performed in the main process, since the renderer is cors blocked for remote providers
+    const host = ollamaHost(localStorage.getItem('baseUrl') ?? undefined)
+    const key = localStorage.getItem('apiKey')
+    try {
+      const response_list = await window.api.listModels(host, key ?? undefined)
+      // for updating the local storage
+      return response_list
+    } catch (error) {
+      toast.error(`Could not reach the endpoint: ${error}`)
+      return []
+    }
   }
 
   const deleteModel = async (modelName: string): Promise<StatusResponse> => {
