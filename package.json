@@ -18,6 +18,7 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
+    "dev-no-sandbox": "electron-vite dev --noSandbox",
     "build": "npm run typecheck && electron-vite build",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
@@ -54,6 +55,7 @@
     "i18next-fs-backend": "^2.6.0",
     "install": "^0.13.0",
     "jotai": "^2.8.0",
+    "kokoro-js": "^1.2.1",
     "langchain": "^0.3.33",
     "localbase": "https://github.com/kartikm7/localbase",
     "mammoth": "^1.8.0",
@@ -93,10 +95,10 @@
     "@types/react-dom": "^18.2.18",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.19",
-    "electron": "^28.2.0",
+    "electron": "^45.8.2",
     "electron-builder": "^24.9.1",
     "electron-updater": "^6.1.7",
-    "electron-vite": "^2.0.0",
+    "electron-vite": "^6.0.0",
     "eslint": "^8.56.0",
     "eslint-plugin-react": "^7.33.2",
     "postcss": "^8.4.38",
@@ -106,6 +108,18 @@
     "react-dom": "^18.2.0",
     "tailwindcss": "^3.4.3",
     "typescript": "^5.3.3",
-    "vite": "^5.0.12"
+    "vite": "^6.4.6"
+  },
+  "overrides": {
+    "yauzl": "3.3.1"
+  },
+  "allowScripts": {
+    "electron@45.8.2": true,
+    "faiss-node@0.5.1": true,
+    "onnxruntime-node@1.21.0": true,
+    "sharp@0.34.5": true,
+    "@swc/core@1.16.32": true,
+    "esbuild@0.25.12": true,
+    "protobufjs@7.6.6": true
   }
 }
