@@ -14,7 +14,7 @@ import {
 } from './store/mocks'
 import { Toaster } from 'sonner'
 import { useEffect, useState } from 'react'
-import { ollamaServe } from './utils/ollama'
+// import { ollamaServe } from './utils/ollama'
 import { providerHost } from './utils/models'
 import { Categories } from './components/Settings/Categories'
 import { GetVersion } from './components/Settings/GetVersion'
@@ -22,10 +22,15 @@ import { TitleBar } from './components/TitleBar/Titlebar'
 import { Theme, ThemeProvider } from './ui/ThemeProvider'
 import { ChatProvider } from './providers/ChatProvider'
 
+window.api.setEndpoint(
+  providerHost(localStorage.getItem('baseUrl') ?? undefined),
+  localStorage.getItem('apiKey') ?? ''
+)
+
 function App(): JSX.Element {
   const [platform, setPlatform] = useState('')
   const [backgroundImage] = useAtom(backgroundImageAtom)
-  const setIsOllamaInstalled = useSetAtom(isOllamaInstalledAtom)
+  // const setIsOllamaInstalled = useSetAtom(isOllamaInstalledAtom)
 
   // Ensuring the state update according to preference
   const theme = localStorage.getItem('darkMode') as Theme
@@ -39,10 +44,7 @@ function App(): JSX.Element {
       setPlatform(await window.api.checkPlatform())
     }
     getPlatform()
-    window.api.setEndpoint(
-      providerHost(localStorage.getItem('baseUrl') ?? undefined),
-      localStorage.getItem('apiKey') ?? ''
-    )
+
     // ollamaServe(setIsOllamaInstalled)
   }, [])
 
