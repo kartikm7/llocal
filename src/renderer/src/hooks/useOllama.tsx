@@ -5,7 +5,6 @@ import { toast } from "sonner"
 import { CustomToast } from "@renderer/ui/CustomToast"
 import { Button } from "@renderer/ui/Button"
 import { t } from "@renderer/utils/utils"
-import { providerHost } from "@renderer/utils/models"
 
 export interface listModels {
   modelName: string
@@ -23,12 +22,17 @@ export const useOllama = (): useOllamaReturn => {
   const { setModelChoice, setList } = useLocal()
 
   const listModels = async (): Promise<listModels[]> => {
-    // the request is performed in the main process, since the renderer is cors blocked for remote providers
-    const host = providerHost(localStorage.getItem('baseUrl') ?? undefined)
-    const key = localStorage.getItem('apiKey')
+    // the request goes through the custom protocol handler in the main process,
+    // so the renderer never talks to remote hosts directly
     try {
-      const response_list = await window.api.listModels(host, key ?? undefined)
-      // for updating the local storage
+      const response = await fetch('llocal://provider/models')
+      const data = await response.json()
+      // the endpoint returns the models under `data`, each with an `id`
+      const models = data.data
+      const response_list: listModels[] = []
+      models.forEach((val: any) => {
+        response_list.push({ modelName: val.id, modelParameters: val.owned_by ?? '' })
+      })
       return response_list
     } catch (error) {
       toast.error(`Could not reach the endpoint: ${error}`)
@@ -64,20 +68,19 @@ export const useOllama = (): useOllamaReturn => {
           let percent = 0
           if (part.completed && part.total) {
             percent = Math.round((part.completed / part.total) * 100)
-            // Updating the toast value on when the preValue is not equal to the percent
             // Same thought process behind the state updation function I mean it's inside a state updation function
             if (preValue != percent) {
               preValue = percent
               toast.loading(
                 <div className="w-full flex">
-                  <CustomToast className="w-5/6" progressValue={percent}>
-                    {`${percent}% has been pulled!`}
+                  <CustomToast className="w-5/6" progressValue={percent} >
+                    {`${percent}% has been pulled! Just performing some extra checks.`}
                   </CustomToast>
                   <Button
                     className="text-red-400"
                     onClick={() => {
                       abort = true
-                      // This is just to close the async generator
+                      // to cancel the async generator
                       helperOllama.abort()
                     }} >Cancel</Button>
                 </div >,
@@ -91,13 +94,7 @@ export const useOllama = (): useOllamaReturn => {
             }
           }
           if (percent === 100 && !currentDigestDone) {
-            // Once, done updating the toast message and color
-            toast.loading(
-              <CustomToast className="!text-yellow-600">
-                {`${percent}% has been pulled! Just performing some extra checks.`}
-              </CustomToast>,
-              { id: toastId }
-            )
+            // this helps update it within the if condition for the first time
             currentDigestDone = true
           }
         }

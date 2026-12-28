@@ -15,7 +15,6 @@ const api = {
   installingOllama: (): Promise<boolean> => ipcRenderer.invoke('installingOllama'),
   checkVersion: (): Promise<string> => ipcRenderer.invoke('checkVersion'),
   checkPlatform: (): Promise<string> => ipcRenderer.invoke('checkPlatform'),
-  listModels: (host: string, apiKey?: string): Promise<listModelsType[]> => ipcRenderer.invoke('listModels', host, apiKey),
   experimentalSearch: (searchQuery: string, links: string[]): Promise<webSearchType> => ipcRenderer.invoke('experimentalSearch', searchQuery, links),
   addKnowledge: (file?: string): Promise<addKnowledgeType> => ipcRenderer.invoke('addKnowledge', file),
   similaritySearch: (chosenVectorDbsPath: addKnowledgeType[], prompt: string): Promise<ragReturn> => ipcRenderer.invoke('similaritySearch', chosenVectorDbsPath, prompt),

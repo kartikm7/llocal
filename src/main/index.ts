@@ -34,7 +34,6 @@ import i18n from './lib/localization/i18n'
 import { fork } from 'child_process'
 import ttsPath from './workers/tts.ts?modulePath'
 import { createPath } from './utils/utils'
-import axios from 'axios'
 
 // Handling dynamic imports the shell-path module, provides asynchronous functions
 ;(async (): Promise<void> => {
@@ -243,6 +242,10 @@ app.whenReady().then(() => {
   protocol.handle('llocal', async (req) => {
     const url = req.url.replace('llocal://provider', endpoint.host)
     const updatedReq = new Request(url, req) // this swaps out the provider, and maintains the rest from the older object
+    // the key stays in the main process, and is attached here when one is set
+    if (endpoint.apiKey.trim()) {
+      updatedReq.headers.set('Authorization', `Bearer ${endpoint.apiKey.trim()}`)
+    }
     const res = await net.fetch(updatedReq)
     return res
   })
@@ -279,22 +282,6 @@ app.whenReady().then(() => {
       resolve(platform)
     })
   })
-
-  // the request is performed here, since the renderer is cors blocked for remote providers
-  ipcMain.handle(
-    'listModels',
-    async (_event, host: string, apiKey?: string): Promise<listModelsType[]> => {
-      const headers = apiKey?.trim() ? { Authorization: `Bearer ${apiKey.trim()}` } : undefined
-      const response = await axios.get(`${host}/models`, { headers })
-      // the endpoint returns the models under `data`, each with an `id`
-      const models = response.data.data as any
-      const response_list: listModelsType[] = []
-      models.forEach((val: any) => {
-        response_list.push({ modelName: val.id, modelParameters: val.owned_by ?? '' })
-      })
-      return response_list
-    }
-  )
 
   ipcMain.handle('experimentalSearch', async (_event, searchQuery: string, links: string[]) => {
     let response: webSearchType
