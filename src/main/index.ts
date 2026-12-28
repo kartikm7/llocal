@@ -1,29 +1,43 @@
-import { app, shell, BrowserWindow, ipcMain, dialog, screen } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog, screen, protocol, net } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { autoUpdater } from 'electron-updater'
-import { binaryNames, binaryPath, checkOllama, checkSize, downloadBinaries, installOllamaLinux } from './ollama-binaries'
+import {
+  binaryNames,
+  binaryPath,
+  checkOllama,
+  checkSize,
+  downloadBinaries,
+  installOllamaLinux
+} from './ollama-binaries'
 import os from 'os'
 import fs from 'fs'
 import { exec } from 'child_process'
 import process from 'node:process'
 import { webSearch, webSearchType } from './websearch'
 import { puppeteerSearch } from './puppeteer'
-import { deleteVectorDb, getFileName, getSelectedFiles, getVectorDbList, saveVectorDb, similaritySearch } from './utils/rag-utils'
+import {
+  deleteVectorDb,
+  getFileName,
+  getSelectedFiles,
+  getVectorDbList,
+  saveVectorDb,
+  similaritySearch
+} from './utils/rag-utils'
 import { generateDocs } from './utils/docs-generator'
 import path from 'path'
-import pie from "puppeteer-in-electron"
-import puppeteer from "puppeteer-core";
+import pie from 'puppeteer-in-electron'
+import puppeteer from 'puppeteer-core'
 import i18next, { i18nConfig } from './lib/localization/i18n'
 import i18n from './lib/localization/i18n'
 import { fork } from 'child_process'
-import ttsPath from "./workers/tts.ts?modulePath"
+import ttsPath from './workers/tts.ts?modulePath'
 import { createPath } from './utils/utils'
 import axios from 'axios'
 
 // Handling dynamic imports the shell-path module, provides asynchronous functions
-(async (): Promise<void> => {
+;(async (): Promise<void> => {
   const { shellPathSync } = await import('shell-path')
   // This function fixes the shell errors for mac and possibly linux
   // The original code has been referenced from here: https://github.com/sindresorhus
@@ -42,7 +56,6 @@ import axios from 'axios'
   fixPath()
 })()
 
-
 function createWindow(): void {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
@@ -55,7 +68,7 @@ function createWindow(): void {
     titleBarStyle: 'hidden',
     frame: true,
     roundedCorners: true,
-    transparent: process.platform == "linux",
+    transparent: process.platform == 'linux',
     backgroundMaterial: 'acrylic',
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
@@ -87,6 +100,20 @@ function createWindow(): void {
 export const downloadDirectory = app.getPath('downloads')
 export const documentsDirectory = app.getPath('documents')
 const { t } = i18n
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'llocal',
+    privileges: {
+      standard: true,
+      stream: true,
+      supportFetchAPI: true,
+      secure: true,
+      corsEnabled: true
+    }
+  }
+])
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
@@ -206,6 +233,19 @@ app.whenReady().then(() => {
     })
   }
 
+  const endpoint: { host: string; apiKey: string } = { host: 'http://localhost:11434', apiKey: '' }
+
+  ipcMain.on('setEndpoint', (_, host: string, apiKey = ''): void => {
+    endpoint.host = host
+    endpoint.apiKey = apiKey
+  })
+
+  protocol.handle('llocal', async (req) => {
+    const url = req.url.replace('llocal://provider', endpoint.host)
+    const updatedReq = new Request(url, req) // this swaps out the provider, and maintains the rest from the older object
+    const res = await net.fetch(updatedReq)
+    return res
+  })
 
   // the handlers are for interprocess communication
   ipcMain.handle('checkingOllama', async () => {
@@ -220,12 +260,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('checkingBinarySize', async () => {
     const response = await checkingBinarySize()
-    return response
-  })
-
-  ipcMain.handle('downloadingOllama', async () => {
-    const response = await downloadingOllama()
-    return response
+    // console.log(req)
   })
 
   ipcMain.handle('installingOllama', async () => {
@@ -246,17 +281,20 @@ app.whenReady().then(() => {
   })
 
   // the request is performed here, since the renderer is cors blocked for remote providers
-  ipcMain.handle('listModels', async (_event, host: string, apiKey?: string): Promise<listModelsType[]> => {
-    const headers = apiKey?.trim() ? { Authorization: `Bearer ${apiKey.trim()}` } : undefined
-    const response = await axios.get(`${host}/models`, { headers })
-    // the endpoint returns the models under `data`, each with an `id`
-    const models = response.data.data as any
-    const response_list: listModelsType[] = []
-    models.forEach((val: any) => {
-      response_list.push({ modelName: val.id, modelParameters: val.owned_by ?? '' })
-    })
-    return response_list
-  })
+  ipcMain.handle(
+    'listModels',
+    async (_event, host: string, apiKey?: string): Promise<listModelsType[]> => {
+      const headers = apiKey?.trim() ? { Authorization: `Bearer ${apiKey.trim()}` } : undefined
+      const response = await axios.get(`${host}/models`, { headers })
+      // the endpoint returns the models under `data`, each with an `id`
+      const models = response.data.data as any
+      const response_list: listModelsType[] = []
+      models.forEach((val: any) => {
+        response_list.push({ modelName: val.id, modelParameters: val.owned_by ?? '' })
+      })
+      return response_list
+    }
+  )
 
   ipcMain.handle('experimentalSearch', async (_event, searchQuery: string, links: string[]) => {
     let response: webSearchType
@@ -265,22 +303,25 @@ app.whenReady().then(() => {
     return response
   })
 
-  ipcMain.handle('addKnowledge', async (_event, file = ""): Promise<addKnowledgeType> => {
+  ipcMain.handle('addKnowledge', async (_event, file = ''): Promise<addKnowledgeType> => {
     if (!file) {
       const { filePaths } = await getSelectedFiles()
       file = filePaths[0]
     }
-    const fileName = getFileName(file);
-    const docs = await generateDocs(file);
+    const fileName = getFileName(file)
+    const docs = await generateDocs(file)
     const dir = path.join(app.getPath('documents'), 'LLocal', 'Knowledge Base', fileName)
     await saveVectorDb(docs, dir)
-    return { path: dir, fileName: fileName };
+    return { path: dir, fileName: fileName }
   })
 
-  ipcMain.handle('similaritySearch', async (_event, selectedKnowledge: addKnowledgeType[], prompt: string): Promise<ragReturn> => {
-    const response = await similaritySearch(selectedKnowledge, prompt)
-    return response
-  })
+  ipcMain.handle(
+    'similaritySearch',
+    async (_event, selectedKnowledge: addKnowledgeType[], prompt: string): Promise<ragReturn> => {
+      const response = await similaritySearch(selectedKnowledge, prompt)
+      return response
+    }
+  )
 
   ipcMain.handle('getVectorDbList', async (): Promise<addKnowledgeType[]> => {
     return new Promise((resolve) => {
@@ -296,10 +337,12 @@ app.whenReady().then(() => {
 
   ipcMain.handle('getLanguages', async (): Promise<readonly string[]> => {
     // building the config path, since we need to give an absolute path here to read this
-    const configPath = path.join(app.getAppPath(), "resources/i18n.config.json")
+    const configPath = path.join(app.getAppPath(), 'resources/i18n.config.json')
 
     // reading the config
-    const i18nConfig = JSON.parse(await fs.promises.readFile(configPath, { encoding: "utf-8" })) as i18nConfig
+    const i18nConfig = JSON.parse(
+      await fs.promises.readFile(configPath, { encoding: 'utf-8' })
+    ) as i18nConfig
 
     return new Promise((resolve) => {
       // this is super cool, since i18next.languages is a readonly string[] but we can typecast it using the "as" keyword
@@ -334,10 +377,15 @@ app.whenReady().then(() => {
         // Putting it in the format required by the file
         const config = { preferredLanguage: language }
         // Overwriting the file
-        fs.writeFile('resources/i18n.config.json', JSON.stringify(config), { encoding: "utf-8" }, (err) => {
-          if (err) resolve(false)
-          resolve(true)
-        })
+        fs.writeFile(
+          'resources/i18n.config.json',
+          JSON.stringify(config),
+          { encoding: 'utf-8' },
+          (err) => {
+            if (err) resolve(false)
+            resolve(true)
+          }
+        )
       })
     })
   })
@@ -348,7 +396,7 @@ app.whenReady().then(() => {
   //  of the packages to use our forks of the outdated dependencies or heck just wait.
   ipcMain.handle('textToSpeech', async (_event, text: string): Promise<ArrayBuffer> => {
     // Gosh I LOVE PROGRAMMING
-    const cacheDir = createPath("HuggingFaceCache")
+    const cacheDir = createPath('HuggingFaceCache')
     if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true })
 
     function runService(): Promise<ArrayBuffer> {
@@ -360,16 +408,14 @@ app.whenReady().then(() => {
           const arr = new Uint8Array(data.data)
           const { buffer } = arr
           resolve(buffer)
-        });
+        })
         tts.on('exit', (code) => {
-          reject(new Error(
-            `Stopped the Worker Thread with the exit code: ${code}`));
+          reject(new Error(`Stopped the Worker Thread with the exit code: ${code}`))
         })
       })
     }
     return await runService()
   })
-
 
   createWindow()
   app.on('activate', async function () {
@@ -377,7 +423,6 @@ app.whenReady().then(() => {
     // dock icon is clicked and there are no other windows open.
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
-
 
   const primaryDisplay = screen.getPrimaryDisplay()
   const workAreaSize = primaryDisplay.workAreaSize
@@ -387,25 +432,33 @@ app.whenReady().then(() => {
     switch (event) {
       case 'minimize':
         mainWindow.minimize()
-        break;
+        break
       case 'maximize':
         // this checks if the browser windows current size is less than (<) the max bounds of space left or not
         // incase it is less, then it emulates a maximize although it is not a true maximize.
         // But it does a pretty good job in my opinion.
         // Also, since there is a previousBounds variable keeping track of the previous bounds when the browser window and the maximum size available
         // are equal and the maximize event is triggered we simply set the bounds to the previous bounds.
-        if (mainWindow.getBounds().width < workAreaSize.width && mainWindow.getBounds().height < workAreaSize.height) {
+        if (
+          mainWindow.getBounds().width < workAreaSize.width &&
+          mainWindow.getBounds().height < workAreaSize.height
+        ) {
           previousBounds = mainWindow.getBounds()
-          mainWindow.setBounds({ x: 0, y: 0, width: workAreaSize.width, height: workAreaSize.height })
+          mainWindow.setBounds({
+            x: 0,
+            y: 0,
+            width: workAreaSize.width,
+            height: workAreaSize.height
+          })
         } else {
           mainWindow.setBounds(previousBounds)
         }
-        break;
+        break
       case 'close':
         app.quit()
-        break;
+        break
       default:
-        break;
+        break
     }
   })
 })
@@ -415,10 +468,10 @@ app.whenReady().then(() => {
 // but this will load the site twice (would increase inference time)
 export const loadWebsite = async (url: string): Promise<string> => {
   // @ts-ignore I think there is a type issue because of versions
-  const browser = await pie.connect(app, puppeteer);
+  const browser = await pie.connect(app, puppeteer)
   const window = new BrowserWindow({ show: false })
-  await window.loadURL(url);
-  const page = await pie.getPage(browser, window);
+  await window.loadURL(url)
+  const page = await pie.getPage(browser, window)
   const content = await page.content()
   return content
 }

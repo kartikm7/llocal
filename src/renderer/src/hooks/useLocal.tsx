@@ -62,11 +62,13 @@ export const useLocal = (): useLocalReturn => {
     setBaseUrlAtom(pref)
     // the ollama client used for listing/pulling/deleting models follows the same endpoint
     setOllamaHost(ollamaHost(pref))
+    window.api.setEndpoint(ollamaHost(pref), localStorage.getItem('apiKey') ?? '')
   }
 
   const setApiKey = (pref: string): void => {
     localStorage.setItem('apiKey', pref)
     setApiKeyAtom(pref)
+    window.api.setEndpoint(ollamaHost(localStorage.getItem('baseUrl') ?? undefined), pref)
   }
 
   return { setBackground, setModelChoice, setList, setTransparency, setBaseUrl, setApiKey }

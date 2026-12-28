@@ -42,6 +42,7 @@ declare global {
       changeLanguage: (language: string) => Promise<boolean>,
       getLanguages: () => Promise<readonly string[]>,
       titleBar: (event: string) => void,
+      setEndpoint: (host: string, apiKey?: string) => void,
       textToSpeech: (text: string) => Promise<ArrayBuffer>
     }
   }

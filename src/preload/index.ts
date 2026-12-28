@@ -25,6 +25,7 @@ const api = {
   changeLanguage: (language: string): Promise<boolean> => ipcRenderer.invoke('changeLanguage', language),
   getLanguages: (): Promise<readonly string[]> => ipcRenderer.invoke('getLanguages'),
   titleBar: (event: string): void => ipcRenderer.send('titleBar', event),
+  setEndpoint: (host: string, apiKey?: string): void => ipcRenderer.send('setEndpoint', host, apiKey),
   textToSpeech: (text: string): Promise<ArrayBuffer> => ipcRenderer.invoke('textToSpeech', text)
 }
 
