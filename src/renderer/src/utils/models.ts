@@ -5,13 +5,13 @@ import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 export const DEFAULT_OLLAMA_HOST = 'http://localhost:11434'
 
 /**
- * Normalises a user supplied base url into the host the ollama client expects,
- * i.e. without a trailing slash and without the OpenAI compatible `/v1` suffix.
+ * Normalises a user supplied base url into the host the provider requests are
+ * forwarded to, i.e. without a trailing slash but keeping a `/v1` suffix, since
+ * a provider's base url may legitimately end in `/v1` (e.g. https://api.openai.com/v1).
  * Tolerates `http://host:port`, `http://host:port/` and `http://host:port/v1`
  * */
-export function ollamaHost(baseUrl?: string): string {
-  const host = (baseUrl || DEFAULT_OLLAMA_HOST).trim().replace(/\/+$/, '')
-  return host.replace(/\/v1$/, '')
+export function providerHost(baseUrl?: string): string {
+  return (baseUrl || DEFAULT_OLLAMA_HOST).trim().replace(/\/+$/, '')
 }
 
 /**

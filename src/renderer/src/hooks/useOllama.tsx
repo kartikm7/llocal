@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { CustomToast } from "@renderer/ui/CustomToast"
 import { Button } from "@renderer/ui/Button"
 import { t } from "@renderer/utils/utils"
-import { ollamaHost } from "@renderer/utils/models"
+import { providerHost } from "@renderer/utils/models"
 
 export interface listModels {
   modelName: string
@@ -24,7 +24,7 @@ export const useOllama = (): useOllamaReturn => {
 
   const listModels = async (): Promise<listModels[]> => {
     // the request is performed in the main process, since the renderer is cors blocked for remote providers
-    const host = ollamaHost(localStorage.getItem('baseUrl') ?? undefined)
+    const host = providerHost(localStorage.getItem('baseUrl') ?? undefined)
     const key = localStorage.getItem('apiKey')
     try {
       const response_list = await window.api.listModels(host, key ?? undefined)
@@ -65,7 +65,7 @@ export const useOllama = (): useOllamaReturn => {
           if (part.completed && part.total) {
             percent = Math.round((part.completed / part.total) * 100)
             // Updating the toast value on when the preValue is not equal to the percent
-            // Same thought process behind the state I mean it's inside a state updation function
+            // Same thought process behind the state updation function I mean it's inside a state updation function
             if (preValue != percent) {
               preValue = percent
               toast.loading(

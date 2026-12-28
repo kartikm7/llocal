@@ -15,7 +15,7 @@ import {
 import { Toaster } from 'sonner'
 import { useEffect, useState } from 'react'
 import { ollamaServe } from './utils/ollama'
-import { ollamaHost } from './utils/models'
+import { providerHost } from './utils/models'
 import { Categories } from './components/Settings/Categories'
 import { GetVersion } from './components/Settings/GetVersion'
 import { TitleBar } from './components/TitleBar/Titlebar'
@@ -40,7 +40,7 @@ function App(): JSX.Element {
     }
     getPlatform()
     window.api.setEndpoint(
-      ollamaHost(localStorage.getItem('baseUrl') ?? undefined),
+      providerHost(localStorage.getItem('baseUrl') ?? undefined),
       localStorage.getItem('apiKey') ?? ''
     )
     // ollamaServe(setIsOllamaInstalled)

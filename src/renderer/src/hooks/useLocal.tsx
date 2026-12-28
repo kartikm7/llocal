@@ -1,7 +1,7 @@
 import { apiKeyAtom, backgroundImageAtom, baseUrlAtom, modelListAtom, prefModelAtom, transparencyModeAtom, } from '@renderer/store/mocks'
 import { useSetAtom } from 'jotai'
 import { listModels } from './useOllama'
-import { ollamaHost } from '@renderer/utils/models'
+import { providerHost } from '@renderer/utils/models'
 import { setOllamaHost } from '@renderer/utils/ollama'
 interface useLocalReturn {
   setBackground: (pref: string) => void
@@ -61,14 +61,15 @@ export const useLocal = (): useLocalReturn => {
     localStorage.setItem('baseUrl', pref)
     setBaseUrlAtom(pref)
     // the ollama client used for listing/pulling/deleting models follows the same endpoint
-    setOllamaHost(ollamaHost(pref))
-    window.api.setEndpoint(ollamaHost(pref), localStorage.getItem('apiKey') ?? '')
+    setOllamaHost(providerHost(pref))
+    // the provider endpoint keeps a `/v1` suffix, since a provider's base url may end in `/v1`
+    window.api.setEndpoint(providerHost(pref), localStorage.getItem('apiKey') ?? '')
   }
 
   const setApiKey = (pref: string): void => {
     localStorage.setItem('apiKey', pref)
     setApiKeyAtom(pref)
-    window.api.setEndpoint(ollamaHost(localStorage.getItem('baseUrl') ?? undefined), pref)
+    window.api.setEndpoint(providerHost(localStorage.getItem('baseUrl') ?? undefined), pref)
   }
 
   return { setBackground, setModelChoice, setList, setTransparency, setBaseUrl, setApiKey }

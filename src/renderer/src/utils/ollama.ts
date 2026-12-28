@@ -1,14 +1,14 @@
 import { Ollama } from 'ollama/browser'
 import { toast } from 'sonner'
 import { t } from './utils'
-import { ollamaHost } from './models'
+import { providerHost } from './models'
 
 // the clients are re-created whenever the configured base url changes, so that the
 // model list/pull/delete hit the same endpoint as the chat
-export let ollama = new Ollama({ host: ollamaHost(localStorage.getItem('baseUrl') ?? undefined) })
+export let ollama = new Ollama({ host: providerHost(localStorage.getItem('baseUrl') ?? undefined) })
 // a new ollama client is needed so that when aborting a pull, the on-going chat does not get aborted aswell or vice-versa
 // this is also a hygeine practice, where all functions other than chat should use helper-client just to decouple the use-cases
-export let helperOllama = new Ollama({ host: ollamaHost(localStorage.getItem('baseUrl') ?? undefined) })
+export let helperOllama = new Ollama({ host: providerHost(localStorage.getItem('baseUrl') ?? undefined) })
 
 export function setOllamaHost(host: string): void {
   ollama = new Ollama({ host })
