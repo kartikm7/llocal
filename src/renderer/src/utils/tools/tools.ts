@@ -10,7 +10,7 @@ import { fileContextAtom } from '@renderer/store/mocks'
 export const WebFetchTool = tool({
   title: 'WebFetch',
   description:
-    'Fetch and read the contents of a specific web page from a known URL, returns the page text as context along with its source. Use this when you already know the exact URL to visit; use GoogleSearch instead when you need to search the web for information by a query',
+    'Fetch and read the contents of a specific web page from a known URL, returns the page text as context along with its source. Use this when you already know the exact URL to visit;',
   inputSchema: z.object({
     url: z.string().describe('The url of the page to fetch')
   }),
@@ -55,6 +55,6 @@ export const KnowledgeBaseTool = tool({
 
 export const getTools = () => ({
   WebFetchTool,
-  GoogleSearchTool,
+  // GoogleSearchTool,
   KnowledgeBaseTool
 })
