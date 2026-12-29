@@ -15,19 +15,26 @@ const api = {
   installingOllama: (): Promise<boolean> => ipcRenderer.invoke('installingOllama'),
   checkVersion: (): Promise<string> => ipcRenderer.invoke('checkVersion'),
   checkPlatform: (): Promise<string> => ipcRenderer.invoke('checkPlatform'),
-  experimentalSearch: (searchQuery: string, links: string[]): Promise<webSearchType> => ipcRenderer.invoke('experimentalSearch', searchQuery, links),
-  addKnowledge: (file?: string): Promise<addKnowledgeType> => ipcRenderer.invoke('addKnowledge', file),
-  similaritySearch: (chosenVectorDbsPath: addKnowledgeType[], prompt: string): Promise<ragReturn> => ipcRenderer.invoke('similaritySearch', chosenVectorDbsPath, prompt),
+  webSearch: (url: string): Promise<webSearchType> => ipcRenderer.invoke('webSearch', url),
+  googleSearch: (searchQuery: string): Promise<webSearchType> =>
+    ipcRenderer.invoke('webSearch', searchQuery),
+  addKnowledge: (file?: string): Promise<addKnowledgeType> =>
+    ipcRenderer.invoke('addKnowledge', file),
+  similaritySearch: (chosenVectorDbsPath: addKnowledgeType[], prompt: string): Promise<ragReturn> =>
+    ipcRenderer.invoke('similaritySearch', chosenVectorDbsPath, prompt),
   getVectorDbList: (): Promise<addKnowledgeType[]> => ipcRenderer.invoke('getVectorDbList'),
-  deleteVectorDb: (indexPath: string): Promise<boolean> => ipcRenderer.invoke('deleteVectorDb', indexPath),
-  translate: (key: string, options: object): string => ipcRenderer.sendSync('translate', key, options),
-  changeLanguage: (language: string): Promise<boolean> => ipcRenderer.invoke('changeLanguage', language),
+  deleteVectorDb: (indexPath: string): Promise<boolean> =>
+    ipcRenderer.invoke('deleteVectorDb', indexPath),
+  translate: (key: string, options: object): string =>
+    ipcRenderer.sendSync('translate', key, options),
+  changeLanguage: (language: string): Promise<boolean> =>
+    ipcRenderer.invoke('changeLanguage', language),
   getLanguages: (): Promise<readonly string[]> => ipcRenderer.invoke('getLanguages'),
   titleBar: (event: string): void => ipcRenderer.send('titleBar', event),
-  setEndpoint: (host: string, apiKey?: string): void => ipcRenderer.send('setEndpoint', host, apiKey),
+  setEndpoint: (host: string, apiKey?: string): void =>
+    ipcRenderer.send('setEndpoint', host, apiKey),
   textToSpeech: (text: string): Promise<ArrayBuffer> => ipcRenderer.invoke('textToSpeech', text)
 }
-
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

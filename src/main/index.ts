@@ -283,11 +283,20 @@ app.whenReady().then(() => {
     })
   })
 
-  ipcMain.handle('experimentalSearch', async (_event, searchQuery: string, links: string[]) => {
-    let response: webSearchType
-    if (links.length > 0) response = await puppeteerSearch(searchQuery, links)
-    else response = await webSearch(searchQuery)
-    return response
+  ipcMain.handle('webSearch', async (_event, link: string) => {
+    try {
+      return await puppeteerSearch(link)
+    } catch (e) {
+      return 'Something went wrong' + JSON.stringify(e)
+    }
+  })
+
+  ipcMain.handle('googleSearch', async (_event, searchQuery: string) => {
+    try {
+      return await webSearch(searchQuery)
+    } catch (e) {
+      return 'Something went wrong' + JSON.stringify(e)
+    }
   })
 
   ipcMain.handle('addKnowledge', async (_event, file = ''): Promise<addKnowledgeType> => {

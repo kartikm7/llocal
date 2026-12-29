@@ -7,16 +7,27 @@ import { fileContextAtom } from '@renderer/store/mocks'
  * Reuses llocal's existing web search (main process -> google-sr + embeddings),
  * exposed to the renderer through the experimentalSearch IPC.
  * */
-export const WebSearchTool = tool({
-  title: 'WebSearch',
+export const WebFetchTool = tool({
+  title: 'WebFetch',
   description:
-    'Search the web for a query, returns the most relevant results as context along with their sources',
+    'Fetch and read the contents of a specific web page from a known URL, returns the page text as context along with its source. Use this when you already know the exact URL to visit; use GoogleSearch instead when you need to search the web for information by a query',
+  inputSchema: z.object({
+    url: z.string().describe('The url of the page to fetch')
+  }),
+  execute: async ({ url }) => {
+    return await window.api.webSearch(url)
+  }
+})
+
+export const GoogleSearchTool = tool({
+  title: 'GoogleSearch',
+  description:
+    'Search the web for a query using Google, returns the most relevant results as context along with their sources. Use this when you need to find information on the web by a search query; use WebFetch instead when you already know the exact URL of the page to read',
   inputSchema: z.object({
     query: z.string().describe('The search query to look up on the web')
   }),
   execute: async ({ query }) => {
-    const response = await window.api.experimentalSearch(query, [])
-    return `${response.prompt}\n${response.sources}`
+    return await window.api.googleSearch(query)
   }
 })
 
@@ -43,6 +54,7 @@ export const KnowledgeBaseTool = tool({
 })
 
 export const getTools = () => ({
-  WebSearchTool,
+  WebFetchTool,
+  GoogleSearchTool,
   KnowledgeBaseTool
 })
